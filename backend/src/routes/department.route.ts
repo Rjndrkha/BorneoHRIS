@@ -7,7 +7,6 @@ import {
 
 const router = Router();
 
-// Proteksi HR Only
 router.use(verifyToken, authorizeRole(["HR_ADMIN"]));
 
 router.get("/", getDepartments);

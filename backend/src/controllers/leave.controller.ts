@@ -4,10 +4,31 @@ import * as leaveService from "../services/leave.service.js";
 
 export const requestLeave = async (req: AuthRequest, res: Response) => {
   try {
-    const data = await leaveService.createLeaveRequest(req.user!.id, req.body);
+    const formattedData = {
+      startDate: new Date(req.body.startDate),
+      endDate: new Date(req.body.endDate),
+      reason: req.body.reason,
+    };
+
+    const checkLeaveRequest = await leaveService.CheckExistingPendingLeave(
+      req.user!.id
+    );
+
+    if (checkLeaveRequest) {
+      return res.status(400).json({
+        message:
+          "Tidak Dapat mengajukan cuti kembali karena masih ada pengajuan cuti yang tertunda.",
+      });
+    }
+
+    const data = await leaveService.createLeaveRequest(
+      req.user!.id,
+      formattedData
+    );
     res.status(201).json({ message: "Pengajuan cuti berhasil dikirim", data });
   } catch (error) {
-    res.status(400).json({ message: "Gagal mengajukan cuti" });
+    console.log(error);
+    res.status(400).json({ message: error });
   }
 };
 

@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../middleware/auth.middleware.js";
 import * as attendanceService from "../services/attendance.service.js";
+import { convertToCSV } from "lib/csv.helper.js";
 
 export const submitAttendance = async (req: AuthRequest, res: Response) => {
   try {
@@ -18,12 +19,33 @@ export const getHistory = async (req: AuthRequest, res: Response) => {
     const role = req.user!.role;
     const userId = req.user!.id;
 
-    // Jika Karyawan, hanya lihat miliknya sendiri. Jika HR, bisa lihat semua.
     const data = await attendanceService.getAttendanceHistory(
       role === "KARYAWAN" ? userId : undefined
     );
     res.json(data);
   } catch (error) {
     res.status(500).json({ message: "Gagal mengambil riwayat absensi" });
+  }
+};
+
+export const exportAttendanceCSV = async (req: AuthRequest, res: Response) => {
+  try {
+    const history = await attendanceService.getAttendanceHistory();
+
+    const mappedData = history.map((att) => ({
+      Tanggal: att.date.toISOString().split("T")[0],
+      Nama: att.user.name,
+      Status: att.status,
+      Departemen: att.user.department?.name || "-",
+    }));
+
+    const fields = ["Tanggal", "Nama", "Status", "Departemen"];
+    const csv = convertToCSV(mappedData, fields);
+
+    res.header("Content-Type", "text/csv");
+    res.attachment("rekap-absensi.csv");
+    return res.send(csv);
+  } catch (error) {
+    res.status(500).json({ message: "Gagal ekspor CSV" });
   }
 };

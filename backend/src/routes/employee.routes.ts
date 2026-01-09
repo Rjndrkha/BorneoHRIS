@@ -11,4 +11,6 @@ router.post("/", employeeController.addEmployee);
 router.put("/:id", employeeController.editEmployee);
 router.delete("/:id", employeeController.removeEmployee);
 
+router.get("/export", employeeController.exportEmployeesCSV);
+
 export default router;
