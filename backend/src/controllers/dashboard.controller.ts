@@ -5,7 +5,7 @@ import * as dashboardService from "../services/dashboard.service.js";
 export const getStats = async (req: AuthRequest, res: Response) => {
   try {
     const { id, role } = req.user!;
-
+    
     if (role === "HR_ADMIN") {
       const data = await dashboardService.getHRDashboardStats();
       return res.json(data);
