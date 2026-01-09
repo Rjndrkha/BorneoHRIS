@@ -11,16 +11,21 @@ import {
   Row,
   Col,
   Modal,
+  Select,
 } from "antd";
 import { CheckCircleOutlined, HistoryOutlined } from "@ant-design/icons";
 import { useAttendance } from "../hooks/useAttendance";
 import PageHeader from "../components/PageHeader";
 import dayjs from "dayjs";
+import { useEmployee } from "../hooks/useEmployee";
 
 const Attendance: React.FC = () => {
   const { history, loading, fetchHistory, checkIn } = useAttendance();
   const role = localStorage.getItem("role");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [filterUser, setFilterUser] = useState<string | undefined>();
+
+  const { employees } = useEmployee();
 
   useEffect(() => {
     fetchHistory();
@@ -32,8 +37,12 @@ const Attendance: React.FC = () => {
         ? dateString[0]
         : dateString
       : null;
+
     setSelectedDate(formattedDate);
-    fetchHistory({ date: formattedDate || undefined });
+    fetchHistory({
+      date: formattedDate || undefined,
+      userId: filterUser,
+    });
   };
 
   const handleAttendance = (status: "HADIR" | "IZIN" | "SAKIT") => {
@@ -47,6 +56,11 @@ const Attendance: React.FC = () => {
         checkIn(status);
       },
     });
+  };
+
+  const onUserChange = (userId: string | undefined) => {
+    setFilterUser(userId);
+    fetchHistory({ userId, date: selectedDate || undefined });
   };
 
   const columns = [
@@ -84,7 +98,16 @@ const Attendance: React.FC = () => {
       />
 
       {role === "KARYAWAN" && (
-        <Card title="Absensi Hari Ini" className="shadow-sm">
+        <Card
+          title="Absensi Pegawai"
+          className="shadow-sm"
+          extra={
+            <span>
+              {" "}
+              <b>{dayjs().format("DD MMMM YYYY")}</b>
+            </span>
+          }
+        >
           <Row gutter={16}>
             <Col span={24} className="flex flex-wrap gap-4">
               <Button
@@ -116,14 +139,34 @@ const Attendance: React.FC = () => {
             <span>
               <HistoryOutlined /> Riwayat Kehadiran
             </span>
-            <DatePicker
-              format="YYYY-MM-DD"
-              value={selectedDate ? dayjs(selectedDate) : null}
-              onChange={(date, dateString) => {
-                onDateChange(date, dateString!);
-              }}
-              placeholder="Filter per tanggal"
-            />
+            <Space>
+              {/* 5. Filter Nama Pegawai (Hanya untuk HR) */}
+              {role === "HR_ADMIN" && (
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder="Cari Nama Pegawai"
+                  style={{ width: 220 }}
+                  optionFilterProp="children"
+                  onChange={onUserChange}
+                >
+                  {employees.map((emp: any) => (
+                    <Select.Option key={emp.id} value={emp.id}>
+                      {emp.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              )}
+
+              <DatePicker
+                format="YYYY-MM-DD"
+                value={selectedDate ? dayjs(selectedDate) : null}
+                onChange={(date, dateString) => {
+                  onDateChange(date, dateString!);
+                }}
+                placeholder="Filter per tanggal"
+              />
+            </Space>
           </div>
         }
         className="shadow-sm"
