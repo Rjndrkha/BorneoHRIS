@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import axiosInstance from "../api/axiosInstance";
 import { message } from "antd";
 
@@ -28,6 +28,10 @@ export const usePosition = () => {
       message.error("Gagal menambahkan jabatan");
     }
   };
+
+  useEffect(() => {
+    fetchPositions();
+  }, [fetchPositions]);
 
   return { positions, loading, fetchPositions, addPosition };
 };
