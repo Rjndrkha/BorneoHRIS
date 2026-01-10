@@ -1,82 +1,90 @@
 # HRIS Citra Borneo - Sistem Manajemen Karyawan
+Oleh: Rajendra Rakha Arya Prabaswara
 
-# By Rajendra Rakha Arya Prabaswara
-
-Sistem HRIS sederhana untuk manajemen karyawan, absensi, dan pengajuan cuti.
+Sistem Manajemen Sumber Daya Manusia (HRIS) terintegrasi untuk pengelolaan data karyawan, absensi harian, dan pengajuan cuti secara efisien.
 
 ## Fitur Utama
 
-- **Role-Based Access Control (RBAC)**: Admin HR dan Karyawan.
-- **Manajemen Karyawan**: CRUD data karyawan dengan relasi Departemen & Jabatan.
-- **Sistem Absensi**: Pencatatan kehadiran harian dengan status (Hadir, Izin, Sakit).
-- **Pengajuan Cuti**: Form pengajuan cuti dengan validasi tanggal (no backdate).
-- **Export Data**: Export daftar karyawan ke format CSV.
+* Role-Based Access Control (RBAC): Pembatasan akses berdasarkan peran Admin HR dan Karyawan.
+* Manajemen Karyawan: Fitur operasional lengkap (CRUD) dengan integrasi relasi Departemen dan Jabatan.
+* Sistem Absensi: Pencatatan kehadiran harian dengan klasifikasi status Hadir, Izin, dan Sakit.
+* Pengajuan Cuti: Modul pengajuan cuti dengan validasi tanggal (mencegah pengisian tanggal lampau).
+* Ekspor Data: Fitur konversi data karyawan, absensi, dan cuti ke dalam format CSV.
 
 ## Teknologi Utama
 
-- **Frontend**: React (Vite), Tailwind CSS, Ant Design.
-- **Backend**: Node.js, Express, TypeScript.
-- **Database**: PostgreSQL / MySQL dengan Prisma ORM.
+* Frontend: React (Vite), Tailwind CSS, Ant Design.
+* Backend: Node.js, Express, TypeScript.
+* Database: PostgreSQL / MySQL melalui Prisma ORM.
 
 ## Instruksi Instalasi
 
-- Node.js (v18 ke atas)
-- Database (PostgreSQL (Via Docker))
+Prasyarat Sistem:
+* Node.js (v18 ke atas)
+* Database (PostgreSQL disarankan melalui Docker)
 
 ### 1. Persiapan Backend
 
-1. Masuk ke folder backend: `cd backend`.
-2. Install dependensi: `npm install`.
-3. Buat file `.env` dan sesuaikan `DATABASE_URL` , `JWT_SECRET` , `PORT`.
-4. Jalankan migrasi database: `npx prisma migrate dev`.
-5. Jalankan server: `npm run dev`.
+1.  Masuk ke direktori backend: `cd backend`
+2.  Instalasi dependensi: `npm install`
+3.  Konfigurasi file `.env` dan sesuaikan variabel berikut:
+    * `DATABASE_URL`
+    * `JWT_SECRET`
+    * `PORT`
+4.  Jalankan migrasi database: `npx prisma migrate dev`
+5.  Jalankan server pengembangan: `npm run dev`
 
 ### 2. Persiapan Frontend
 
-1. Masuk ke folder frontend: `cd frontend`.
-2. Install dependensi: `npm install`.
-3. Jalankan aplikasi: `npm run dev`.
-4. Buka di browser: `http://localhost:5173`.
-
-Dokumentasi API (Endpoints)
-
-1. Semua endpoint API diawali dengan /api
-2. Memerlukan header Authorization: Bearer <token> kecuali untuk login.
-
-🔐 Autentikasi
-
-1. POST /auth/login - Login user (Karyawan/HR).
-2. GET /auth/me - Mendapatkan profil user saat ini.
-
-👥 Karyawan (Admin HR Only)
-
-1. GET /employees - List semua karyawan (mendukung search).
-2. POST /employees - Tambah karyawan baru.
-3. PUT /employees/:id - Edit data karyawan.
-4. DELETE /employees/:id - Hapus data karyawan.
-5. GET /employees/export - Export daftar karyawan ke CSV.
-
-Kehadiran & Absensi
-
-1. POST /attendance/checkin - Melakukan absensi (Hadir/Izin/Sakit).
-2. GET /attendance/history - Riwayat absensi.
-
-Karyawan: Hanya melihat datanya sendiri.
-HR: Bisa melihat semua & filter per user (?userId=...) atau tanggal (?date=...).
-
-3. GET /attendance/export - Export rekap absensi ke CSV.
-
-Pengajuan Cuti
-
-1. GET /leaves - List pengajuan cuti (HR melihat semua, Karyawan melihat milik sendiri).
-2. POST /leaves - Pengajuan cuti baru (Hanya Karyawan).
-3. PATCH /leaves/:id/status - Update status Approve/Reject (Hanya HR).
-4. GET /leaves/export - Export rekap cuti ke CSV.
-
-## Contoh Pengunaan
-
-curl -X POST http://localhost:3001/api/auth/login \
- -H "Content-Type: application/json" \
- -d '{"email": "admin@hris.com", "password": "password123"}'
+1.  Masuk ke direktori frontend: `cd frontend`
+2.  Instalasi dependensi: `npm install`
+3.  Jalankan aplikasi: `npm run dev`
+4.  Akses melalui peramban pada alamat: `http://localhost:5173`
 
 ---
+
+## Dokumentasi API (Endpoints)
+
+Ketentuan Umum:
+1.  Semua endpoint API diawali dengan prefiks `/api`
+2.  Memerlukan Header `Authorization: Bearer <token>` untuk semua permintaan kecuali pada endpoint login.
+
+### Autentikasi
+* `POST /auth/login`: Login pengguna (Karyawan/HR).
+* `GET /auth/me`: Mengambil profil pengguna yang sedang aktif.
+
+### Manajemen Karyawan (Khusus Admin HR)
+* `GET /employees`: Mengambil daftar seluruh karyawan (mendukung fungsi pencarian).
+* `POST /employees`: Menambahkan data karyawan baru.
+* `PUT /employees/:id`: Memperbarui data karyawan berdasarkan ID.
+* `DELETE /employees/:id`: Menghapus data karyawan berdasarkan ID.
+* `GET /employees/export`: Mengekspor daftar karyawan ke format CSV.
+
+### Kehadiran dan Absensi
+* `POST /attendance/checkin`: Mencatat kehadiran (Hadir/Izin/Sakit).
+* `GET /attendance/history`: Mengambil riwayat absensi.
+    * Karyawan: Akses terbatas pada data pribadi.
+    * HR: Akses penuh dengan fitur filter pengguna (`?userId=...`) atau tanggal (`?date=...`).
+* `GET /attendance/export`: Mengekspor rekap absensi ke format CSV.
+
+### Pengajuan Cuti
+* `GET /leaves`: Mengambil daftar pengajuan cuti (HR melihat seluruh data, Karyawan melihat data pribadi).
+* `POST /leaves`: Mengirimkan pengajuan cuti baru (Khusus Karyawan).
+* `PATCH /leaves/:id/status`: Memperbarui status pengajuan (Approve/Reject - Khusus HR).
+* `GET /leaves/export`: Mengekspor rekap cuti ke format CSV.
+
+---
+
+## Contoh Penggunaan API
+
+Otentikasi melalui cURL:
+
+```bash
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@hris.com", "password": "password123"}'
+
+```bash
+curl -X GET "http://localhost:3001/api/attendance/history?userId=a16d3040-4f3a-4334-8f25-6bf287ccc286&date=2026-01-10" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json"'
