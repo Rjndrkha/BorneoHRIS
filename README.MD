@@ -16,6 +16,7 @@ Sistem Manajemen Sumber Daya Manusia (HRIS) terintegrasi untuk pengelolaan data 
 * Frontend: React (Vite), Tailwind CSS, Ant Design.
 * Backend: Node.js, Express, TypeScript.
 * Database: PostgreSQL / MySQL melalui Prisma ORM.
+* Authentifikasi: JWT TOKEN.
 
 ## Instruksi Instalasi
 
