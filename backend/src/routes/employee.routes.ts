@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authorizeRole, verifyToken } from "middleware/auth.middleware.js";
+import { authorizeRole, verifyToken } from "../middleware/auth.middleware.js";
 import * as employeeController from "../controllers/employee.controller.js";
 
 const router = Router();
