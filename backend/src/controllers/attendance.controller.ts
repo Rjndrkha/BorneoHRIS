@@ -5,8 +5,13 @@ import { convertToCSV } from "lib/csv.helper.js";
 
 export const submitAttendance = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = req.user!.id; // Diambil dari token JWT
+    const userId = req.user!.id; 
     const { status } = req.body;
+
+    if (!["HADIR", "SAKIT", "IZIN"].includes(status)) {
+      return res.status(400).json({ message: "Status absensi tidak valid" });
+    }
+
     const data = await attendanceService.logAttendance(userId, status);
     res.status(201).json({ message: "Absensi berhasil dicatat", data });
   } catch (error: any) {

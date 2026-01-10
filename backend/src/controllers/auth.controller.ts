@@ -5,7 +5,6 @@ export const login = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
 
-    // Validasi input sederhana
     if (!email || !password) {
       return res
         .status(400)

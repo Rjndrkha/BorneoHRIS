@@ -46,7 +46,7 @@ async function main() {
     },
   });
 
-  // 4. Seed Karyawan Contoh
+  // 4. Seed Karyawan
   const employeePass = await bcrypt.hash("karyawan123", 10);
   await prisma.user.upsert({
     where: { email: "budi@hris.com" },
@@ -62,7 +62,7 @@ async function main() {
   });
 
   console.log(
-    "✅ Seeding berhasil: Admin (admin@hris.com) & Karyawan (budi@hris.com) telah dibuat."
+    "Seeding berhasil"
   );
 }
 

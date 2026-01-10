@@ -13,6 +13,11 @@ export const getPositions = async (req: Request, res: Response) => {
 export const addPosition = async (req: Request, res: Response) => {
   try {
     const { name } = req.body;
+
+    if (!name) {
+      return res.status(400).json({ message: "Nama jabatan diperlukan" });
+    }
+
     const data = await positionService.createPosition(name);
     res.status(201).json({ message: "Jabatan berhasil dibuat", data });
   } catch (error) {
@@ -23,6 +28,11 @@ export const addPosition = async (req: Request, res: Response) => {
 export const removePosition = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({ message: "ID jabatan diperlukan" });
+    }
+
     await positionService.deletePosition(id);
     res.status(200).json({ message: "Jabatan berhasil dihapus" });
   } catch (error) {

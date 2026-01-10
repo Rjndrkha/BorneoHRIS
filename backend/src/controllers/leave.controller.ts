@@ -37,6 +37,11 @@ export const approveLeave = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+
+    if (!["APPROVED", "REJECTED"].includes(status)) {
+      return res.status(400).json({ message: "Status tidak valid" });
+    }
+
     const data = await leaveService.updateLeaveStatus(id, status);
     res.json({ message: `Cuti telah di-${status}`, data });
   } catch (error) {
@@ -46,6 +51,7 @@ export const approveLeave = async (req: AuthRequest, res: Response) => {
 
 export const getAllLeaves = async (req: AuthRequest, res: Response) => {
   const role = req.user!.role;
+
   const data = await leaveService.getLeaves(
     role === "KARYAWAN" ? req.user!.id : undefined
   );

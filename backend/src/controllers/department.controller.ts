@@ -13,6 +13,11 @@ export const getDepartments = async (req: Request, res: Response) => {
 export const addDepartment = async (req: Request, res: Response) => {
   try {
     const { name } = req.body;
+
+    if (!name) {
+      return res.status(400).json({ message: "Department name is required" });
+    }
+
     const data = await departmentService.createDepartment(name);
     res.status(201).json(data);
   } catch (error) {

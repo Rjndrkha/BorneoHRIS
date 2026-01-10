@@ -17,7 +17,10 @@ export const getEmployees = async (req: Request, res: Response) => {
 
 export const addEmployee = async (req: Request, res: Response) => {
   try {
-    console.log(req.body);
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({ message: "Data karyawan diperlukan" });
+    }
+
     const employee = await employeeService.createEmployee(req.body);
     res
       .status(201)
@@ -30,6 +33,14 @@ export const addEmployee = async (req: Request, res: Response) => {
 export const editEmployee = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({ message: "ID karyawan diperlukan" });
+    }
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({ message: "Data pembaruan diperlukan" });
+    }
+
     const employee = await employeeService.updateEmployee(id, req.body);
     res
       .status(200)
@@ -42,6 +53,11 @@ export const editEmployee = async (req: Request, res: Response) => {
 export const removeEmployee = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({ message: "ID karyawan diperlukan" });
+    }
+
     await employeeService.deleteEmployee(id);
     res.status(200).json({ message: "Karyawan berhasil dihapus" });
   } catch (error) {
@@ -53,7 +69,6 @@ export const exportEmployeesCSV = async (req: Request, res: Response) => {
   try {
     const employees = await employeeService.findAllEmployees();
 
-    // Mapping data agar rapi di Excel/CSV
     const mappedData = employees.map((emp) => ({
       Nama: emp.name,
       Email: emp.email,
