@@ -51,27 +51,38 @@ Ketentuan Umum:
 
 ### Autentikasi
 * `POST /auth/login`: Login pengguna (Karyawan/HR).
-* `GET /auth/me`: Mengambil profil pengguna yang sedang aktif.
 
 ### Manajemen Karyawan (Khusus Admin HR)
-* `GET /employees`: Mengambil daftar seluruh karyawan (mendukung fungsi pencarian).
+* `GET /employees`: Mengambil daftar seluruh karyawan.
 * `POST /employees`: Menambahkan data karyawan baru.
 * `PUT /employees/:id`: Memperbarui data karyawan berdasarkan ID.
 * `DELETE /employees/:id`: Menghapus data karyawan berdasarkan ID.
 * `GET /employees/export`: Mengekspor daftar karyawan ke format CSV.
 
+### Manajemen departments (Khusus Admin HR)
+* `GET /departments`: Mengambil daftar seluruh departments.
+* `POST /departments`: Menambahkan daftar seluruh departments.
+
+### Manajemen Posisi (Khusus Admin HR)
+* `GET /positions`: Mengambil daftar seluruh positions.
+* `POST /positions`: Menambahkan daftar seluruh positions.
+* `DELETE /positions/:id`: Menghapus daftar seluruh positions.
+
 ### Kehadiran dan Absensi
-* `POST /attendance/checkin`: Mencatat kehadiran (Hadir/Izin/Sakit).
+* `POST /attendance/check-in`: Mencatat kehadiran (Hadir/Izin/Sakit).
 * `GET /attendance/history`: Mengambil riwayat absensi.
     * Karyawan: Akses terbatas pada data pribadi.
     * HR: Akses penuh dengan fitur filter pengguna (`?userId=...`) atau tanggal (`?date=...`).
-* `GET /attendance/export`: Mengekspor rekap absensi ke format CSV.
+* `GET /attendance/export`: Mengekspor rekap absensi ke format CSV. (Khusus Admin HR)
 
 ### Pengajuan Cuti
 * `GET /leaves`: Mengambil daftar pengajuan cuti (HR melihat seluruh data, Karyawan melihat data pribadi).
-* `POST /leaves`: Mengirimkan pengajuan cuti baru (Khusus Karyawan).
+* `POST /leaves/request`: Mengirimkan pengajuan cuti baru (Khusus Karyawan).
 * `PATCH /leaves/:id/status`: Memperbarui status pengajuan (Approve/Reject - Khusus HR).
-* `GET /leaves/export`: Mengekspor rekap cuti ke format CSV.
+* `GET /leaves/export`: Mengekspor rekap cuti ke format CSV (Approve/Reject - Khusus HR).
+
+### Dashboard
+* `GET /dashboard`: Menampilkan data Dashboard.
 
 ## Dokumentasi TEST SCENARION ( JEST ) 
 * `npm run test`: Menjalankan seluruh skenario pengujian otomatis menggunakan Jest.
@@ -87,6 +98,6 @@ curl -X POST http://localhost:3001/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email": "admin@hris.com", "password": "password123"}'
 
-curl -X GET "http://localhost:3001/api/attendance/history?userId=a16d3040-4f3a-4334-8f25-6bf287ccc286&date=2026-01-10" \
+curl -X GET "http://localhost:3001/api/dashboard" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Content-Type: application/json"
