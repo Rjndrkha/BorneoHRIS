@@ -18,8 +18,14 @@ import dayjs from "dayjs";
 const { RangePicker } = DatePicker;
 
 const LeaveRequest: React.FC = () => {
-  const { leaves, loading, fetchLeaves, createRequest, updateStatus } =
-    useLeave();
+  const {
+    leaves,
+    loading,
+    fetchLeaves,
+    createRequest,
+    updateStatus,
+    exportLeavesCSV,
+  } = useLeave();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form] = Form.useForm();
   const role = localStorage.getItem("role");
@@ -106,6 +112,12 @@ const LeaveRequest: React.FC = () => {
         btnText={role === "KARYAWAN" ? "Ajukan Cuti" : undefined}
         onBtnClick={() => setIsModalOpen(true)}
       />
+
+      {role === "HR_ADMIN" && (
+        <Button onClick={exportLeavesCSV} style={{ marginBottom: 16 }}>
+          Ekspor CSV
+        </Button>
+      )}
 
       <Table
         columns={columns}

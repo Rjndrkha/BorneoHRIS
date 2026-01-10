@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../middleware/auth.middleware.js";
 import * as leaveService from "../services/leave.service.js";
+import { convertToCSV } from "lib/csv.helper.js";
 
 export const requestLeave = async (req: AuthRequest, res: Response) => {
   try {
@@ -35,7 +36,7 @@ export const requestLeave = async (req: AuthRequest, res: Response) => {
 export const approveLeave = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { status } = req.body; // APPROVED atau REJECTED
+    const { status } = req.body;
     const data = await leaveService.updateLeaveStatus(id, status);
     res.json({ message: `Cuti telah di-${status}`, data });
   } catch (error) {
@@ -49,4 +50,39 @@ export const getAllLeaves = async (req: AuthRequest, res: Response) => {
     role === "KARYAWAN" ? req.user!.id : undefined
   );
   res.json(data);
+};
+
+export const exportLeavesCSV = async (req: AuthRequest, res: Response) => {
+  try {
+    const role = req.user!.role;
+    const leaves = await leaveService.getLeaves(
+      role === "KARYAWAN" ? req.user!.id : undefined
+    );
+
+    const csvData = leaves.map((leave) => ({
+      Nama: leave.user.name.trim(),
+      Mulai: leave.startDate.toISOString().split("T")[0],
+      Selesai: leave.endDate.toISOString().split("T")[0],
+      Alasan: leave.reason.replace(/[\n\r\t]+/g, " ").trim(),
+      Status: leave.status,
+      "Diajukan Pada": leave.createdAt.toISOString().split("T")[0],
+    }));
+
+    const fields = [
+      "Nama",
+      "Mulai",
+      "Selesai",
+      "Alasan",
+      "Status",
+      "Diajukan Pada",
+    ];
+
+    const csv = convertToCSV(csvData, fields);
+
+    res.header("Content-Type", "text/csv");
+    res.attachment("rekap-cuti.csv");
+    return res.send(csv);
+  } catch (error) {
+    res.status(500).json({ message: "Gagal ekspor CSV" });
+  }
 };

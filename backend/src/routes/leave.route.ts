@@ -15,4 +15,11 @@ router.patch(
   leaveController.approveLeave
 );
 
+router.get(
+  "/export",
+  verifyToken,
+  authorizeRole(["HR_ADMIN"]),
+  leaveController.exportLeavesCSV
+);
+
 export default router;

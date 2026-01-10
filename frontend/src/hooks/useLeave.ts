@@ -42,5 +42,29 @@ export const useLeave = () => {
     }
   };
 
-  return { leaves, loading, fetchLeaves, createRequest, updateStatus };
+  const exportLeavesCSV = async () => {
+    try {
+      const res = await axiosInstance.get("/leaves/export", {
+        responseType: "blob",
+      });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "rekap-cuti.csv");
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+    } catch (err: any) {
+      message.error(err.response?.data?.message || "Gagal ekspor CSV");
+    }
+  };
+
+  return {
+    leaves,
+    loading,
+    fetchLeaves,
+    createRequest,
+    updateStatus,
+    exportLeavesCSV,
+  };
 };
