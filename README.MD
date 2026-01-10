@@ -84,7 +84,6 @@ curl -X POST http://localhost:3001/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email": "admin@hris.com", "password": "password123"}'
 
-```bash
 curl -X GET "http://localhost:3001/api/attendance/history?userId=a16d3040-4f3a-4334-8f25-6bf287ccc286&date=2026-01-10" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "Content-Type: application/json"'
+  -H "Content-Type: application/json"
