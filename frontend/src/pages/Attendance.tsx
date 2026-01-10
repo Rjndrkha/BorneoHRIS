@@ -13,14 +13,19 @@ import {
   Modal,
   Select,
 } from "antd";
-import { CheckCircleOutlined, HistoryOutlined } from "@ant-design/icons";
+import {
+  CheckCircleOutlined,
+  DownloadOutlined,
+  HistoryOutlined,
+} from "@ant-design/icons";
 import { useAttendance } from "../hooks/useAttendance";
 import PageHeader from "../components/PageHeader";
 import dayjs from "dayjs";
 import { useEmployee } from "../hooks/useEmployee";
 
 const Attendance: React.FC = () => {
-  const { history, loading, fetchHistory, checkIn } = useAttendance();
+  const { history, loading, fetchHistory, checkIn, exportAttendance } =
+    useAttendance();
   const role = localStorage.getItem("role");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [filterUser, setFilterUser] = useState<string | undefined>();
@@ -140,22 +145,29 @@ const Attendance: React.FC = () => {
               <HistoryOutlined /> Riwayat Kehadiran
             </span>
             <Space>
-              {/* 5. Filter Nama Pegawai (Hanya untuk HR) */}
               {role === "HR_ADMIN" && (
-                <Select
-                  showSearch
-                  allowClear
-                  placeholder="Cari Nama Pegawai"
-                  style={{ width: 220 }}
-                  optionFilterProp="children"
-                  onChange={onUserChange}
-                >
-                  {employees.map((emp: any) => (
-                    <Select.Option key={emp.id} value={emp.id}>
-                      {emp.name}
-                    </Select.Option>
-                  ))}
-                </Select>
+                <>
+                  <Select
+                    showSearch
+                    allowClear
+                    placeholder="Cari Nama Pegawai"
+                    style={{ width: 220 }}
+                    optionFilterProp="children"
+                    onChange={onUserChange}
+                  >
+                    {employees.map((emp: any) => (
+                      <Select.Option key={emp.id} value={emp.id}>
+                        {emp.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                  <Button
+                    icon={<DownloadOutlined />}
+                    onClick={exportAttendance}
+                  >
+                    Export CSV
+                  </Button>
+                </>
               )}
 
               <DatePicker

@@ -4,7 +4,6 @@ export const logAttendance = async (
   userId: string,
   status: "HADIR" | "IZIN" | "SAKIT" | "ALFA"
 ) => {
-  // Cek apakah sudah absen hari ini (mencegah double absen)
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -30,17 +29,30 @@ export const logAttendance = async (
   });
 };
 
-export const getAttendanceHistory = async (userId?: string) => {
+export const getAttendanceHistory = async (userId?: string, date?: string) => {
+  const whereClause: any = {};
+
+  if (userId) {
+    whereClause.userId = userId;
+  }
+
+  if (date) {
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    whereClause.date = {
+      gte: startOfDay,
+      lte: endOfDay,
+    };
+  }
+
   return await prisma.attendance.findMany({
-    where: userId ? { userId } : {},
+    where: whereClause,
     include: {
-      user: {
-        select: {
-          name: true,
-          email: true,
-          department: { select: { name: true } },
-        },
-      },
+      user: { select: { name: true, department: { select: { name: true } } } },
     },
     orderBy: { date: "desc" },
   });

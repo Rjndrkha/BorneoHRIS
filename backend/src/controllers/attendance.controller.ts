@@ -17,13 +17,25 @@ export const submitAttendance = async (req: AuthRequest, res: Response) => {
 export const getHistory = async (req: AuthRequest, res: Response) => {
   try {
     const role = req.user!.role;
-    const userId = req.user!.id;
+    const authUserId = req.user!.id;
+    const { userId: queryUserId, date } = req.query;
+
+    let targetUserId: string | undefined;
+
+    if (role === "KARYAWAN") {
+      targetUserId = authUserId;
+    } else if (role === "HR_ADMIN") {
+      targetUserId = queryUserId as string;
+    }
 
     const data = await attendanceService.getAttendanceHistory(
-      role === "KARYAWAN" ? userId : undefined
+      targetUserId,
+      date as string
     );
+
     res.json(data);
   } catch (error) {
+    console.error("Error Get History:", error);
     res.status(500).json({ message: "Gagal mengambil riwayat absensi" });
   }
 };

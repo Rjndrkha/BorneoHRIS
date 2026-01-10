@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import axiosInstance from "../api/axiosInstance";
 import { message } from "antd";
+import dayjs from "dayjs";
 
 export const useAttendance = () => {
   const [history, setHistory] = useState([]);
@@ -35,5 +36,24 @@ export const useAttendance = () => {
     }
   };
 
-  return { history, loading, fetchHistory, checkIn };
+  const exportAttendance = async () => {
+    try {
+      const response = await axiosInstance.get("/attendance/export", {
+        responseType: "blob",
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `rekap-absensi-${dayjs().format("YYYY-MM-DD")}.csv`
+      );
+      document.body.appendChild(link);
+      link.click();
+    } catch (err) {
+      message.error("Gagal eksport absensi");
+    }
+  };
+
+  return { history, loading, fetchHistory, checkIn, exportAttendance };
 };
