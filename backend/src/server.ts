@@ -19,3 +19,5 @@ app.get("/ping", (_req: any, res: any) => {
 });
 
 app.use("/api", routes);
+
+export default app;

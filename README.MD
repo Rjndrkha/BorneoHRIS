@@ -73,6 +73,9 @@ Ketentuan Umum:
 * `PATCH /leaves/:id/status`: Memperbarui status pengajuan (Approve/Reject - Khusus HR).
 * `GET /leaves/export`: Mengekspor rekap cuti ke format CSV.
 
+## Dokumentasi TEST SCENARION ( JEST ) 
+* `npm run test`: Menjalankan seluruh skenario pengujian otomatis menggunakan Jest.
+
 ---
 
 ## Contoh Penggunaan API
